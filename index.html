@@ -23,10 +23,26 @@
     </form>
   </section>
 
+  <!-- Calendario mensual -->
+  <section id="calendario">
+    <div id="cal-cabecera">
+      <button id="mes-ant" title="Mes anterior">◀</button>
+      <h2 id="cal-titulo"></h2>
+      <button id="mes-sig" title="Mes siguiente">▶</button>
+      <button id="mes-hoy">Hoy</button>
+    </div>
+    <div id="cal-grid"></div>
+  </section>
+
   <!-- Formulario para añadir tareas -->
   <form id="formulario">
     <input type="text" id="texto" placeholder="¿Qué tienes que hacer?" required>
     <input type="date" id="fecha" required>
+    <select id="tipo">
+      <option value="tarea">Tarea</option>
+      <option value="examen">Examen</option>
+      <option value="entrega">Entrega</option>
+    </select>
     <select id="asignatura"></select>
     <button type="submit">Añadir</button>
   </form>

@@ -54,8 +54,8 @@ const nuevaNombre = document.getElementById("nueva-nombre");
 const nuevaColor = document.getElementById("nueva-color");
 
 // ---------- Acciones sobre tareas ----------
-function anadirTarea(texto, fecha, asignaturaId) {
-  tareas.push({ id: Date.now(), texto, fecha, asignaturaId, hecha: false });
+function anadirTarea(texto, fecha, asignaturaId, tipo) {
+  tareas.push({ id: Date.now(), texto, fecha, asignaturaId, tipo, hecha: false });
   guardar();
   pintar();
 }
@@ -200,7 +200,8 @@ function pintar() {
 
     const texto = document.createElement("span");
     texto.className = "texto";
-    texto.textContent = t.texto;
+    texto.textContent = (ICONOS[t.tipo] || "") + t.texto;
+    if (t.tipo === "examen") texto.style.fontWeight = "bold";
 
     const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta";
@@ -221,6 +222,7 @@ function pintar() {
 
   const pendientes = tareas.filter(t => !t.hecha).length;
   contador.textContent = `${pendientes} tarea(s) pendiente(s)`;
+  pintarCalendario();
 }
 
 // Redibuja todo lo que depende de las asignaturas
@@ -228,6 +230,108 @@ function refrescarTodo() {
   pintarDesplegable();
   pintarAjustes();
   pintar();
+}
+
+// ---------- Calendario mensual ----------
+const ICONOS = { tarea: "", examen: "📝 ", entrega: "📦 " };
+const NOMBRES_DIAS = ["L", "M", "X", "J", "V", "S", "D"];
+const MAX_CHIPS = 3;
+
+let mesVisible = new Date();
+mesVisible.setDate(1);
+let diaSeleccionado = hoyISO();
+
+const calGrid = document.getElementById("cal-grid");
+const calTitulo = document.getElementById("cal-titulo");
+
+// Devuelve "#000" o "#fff" según el color de fondo, para que el texto se lea
+function textoSobre(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const luminosidad = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminosidad > 0.6 ? "#000" : "#fff";
+}
+
+function fechaISO(año, mes, dia) {   // mes: 0-11
+  return `${año}-${String(mes + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+function pintarCalendario() {
+  calGrid.innerHTML = "";
+  const año = mesVisible.getFullYear();
+  const mes = mesVisible.getMonth();
+  calTitulo.textContent = mesVisible.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+
+  // Cabecera L M X J V S D
+  for (const d of NOMBRES_DIAS) {
+    const c = document.createElement("div");
+    c.className = "cal-dia-semana";
+    c.textContent = d;
+    calGrid.appendChild(c);
+  }
+
+  // Huecos antes del día 1 (la semana empieza en lunes)
+  const huecos = (new Date(año, mes, 1).getDay() + 6) % 7;
+  for (let i = 0; i < huecos; i++) {
+    const v = document.createElement("div");
+    v.className = "cal-celda vacia";
+    calGrid.appendChild(v);
+  }
+
+  const diasMes = new Date(año, mes + 1, 0).getDate();
+  const hoy = hoyISO();
+
+  for (let dia = 1; dia <= diasMes; dia++) {
+    const fecha = fechaISO(año, mes, dia);
+    const celda = document.createElement("div");
+    celda.className = "cal-celda";
+    if (fecha === hoy) celda.classList.add("hoy");
+    if (fecha === diaSeleccionado) celda.classList.add("seleccionada");
+
+    const num = document.createElement("div");
+    num.className = "cal-num";
+    num.textContent = dia;
+    celda.appendChild(num);
+
+    // Los exámenes primero, luego el resto
+    const delDia = tareas
+      .filter(t => t.fecha === fecha)
+      .sort((a, b) => (b.tipo === "examen") - (a.tipo === "examen"));
+
+    for (const t of delDia.slice(0, MAX_CHIPS)) {
+      const asig = buscarAsignatura(t.asignaturaId);
+      const chip = document.createElement("div");
+      chip.className = "cal-chip";
+      if (t.hecha) chip.classList.add("hecha");
+      if (t.tipo === "examen") chip.classList.add("examen");
+      chip.style.background = asig.color;
+      chip.style.color = textoSobre(asig.color);
+      chip.textContent = (ICONOS[t.tipo] || "") + t.texto;
+      chip.title = `${asig.nombre}: ${t.texto}`;
+      celda.appendChild(chip);
+    }
+    if (delDia.length > MAX_CHIPS) {
+      const mas = document.createElement("div");
+      mas.className = "cal-mas";
+      mas.textContent = `+${delDia.length - MAX_CHIPS} más`;
+      celda.appendChild(mas);
+    }
+
+    // Clic: el formulario usa ese día
+    celda.addEventListener("click", () => {
+      diaSeleccionado = fecha;
+      inputFecha.value = fecha;
+      pintarCalendario();
+      inputTexto.focus();
+    });
+    calGrid.appendChild(celda);
+  }
+}
+
+function cambiarMes(delta) {
+  mesVisible.setMonth(mesVisible.getMonth() + delta);
+  pintarCalendario();
 }
 
 // ---------- Eventos ----------
@@ -238,11 +342,12 @@ formulario.addEventListener("submit", (e) => {
   inputTexto.focus();
 });
 
-formAsignatura.addEventListener("submit", (e) => {
+formulario.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (anadirAsignatura(nuevaNombre.value.trim(), nuevaColor.value)) {
-    nuevaNombre.value = "";
-  }
+  anadirTarea(inputTexto.value.trim(), inputFecha.value, selectAsig.value,
+              document.getElementById("tipo").value);
+  inputTexto.value = "";
+  inputTexto.focus();
 });
 
 document.getElementById("btn-ajustes").addEventListener("click", () => {
@@ -256,6 +361,16 @@ document.querySelectorAll("#filtros button").forEach(boton => {
     boton.classList.add("activo");
     pintar();
   });
+});
+
+document.getElementById("mes-ant").addEventListener("click", () => cambiarMes(-1));
+document.getElementById("mes-sig").addEventListener("click", () => cambiarMes(1));
+document.getElementById("mes-hoy").addEventListener("click", () => {
+  mesVisible = new Date();
+  mesVisible.setDate(1);
+  diaSeleccionado = hoyISO();
+  inputFecha.value = diaSeleccionado;
+  pintarCalendario();
 });
 
 inputFecha.value = hoyISO();
