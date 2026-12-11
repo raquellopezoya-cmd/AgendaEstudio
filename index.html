@@ -9,12 +9,15 @@
 <body>
   <header>
     <h1>Mi agenda</h1>
-    <button id="btn-ajustes" title="Ajustes" aria-label="Ajustes">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
+    <div class="header-acciones">
+      <button id="btn-modo-oscuro" type="button" title="Alternar modo oscuro">Modo oscuro</button>
+      <button id="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <!-- Panel de ajustes: asignaturas -->
@@ -28,27 +31,43 @@
     </form>
   </section>
 
-  <!-- 1. Calendario mensual -->
-  <section id="calendario">
-    <div id="cal-cabecera">
-      <button id="mes-ant" class="nav ant" title="Mes anterior" aria-label="Mes anterior"></button>
-      <h2 id="cal-titulo"></h2>
-      <button id="mes-sig" class="nav sig" title="Mes siguiente" aria-label="Mes siguiente"></button>
-      <button id="mes-hoy">Hoy</button>
+  <!-- Resumen de Hoy (cruza tareas, bloques y horario) -->
+  <section id="resumen-hoy" class="seccion-plegable">
+    <div class="seccion-cab">
+      <h2>Hoy de un vistazo</h2>
+      <button type="button" class="btn-plegar" data-target="resumen-hoy-cuerpo">Plegar</button>
     </div>
-    <div id="cal-grid"></div>
-    <details id="cal-detalles">
-      <summary>Añadir evento al calendario</summary>
-      <form id="form-cal-evento">
-        <input type="text" id="cal-ev-titulo" placeholder="Ej: Parcial CAL I" required>
-        <input type="date" id="cal-ev-fecha" required>
-        <select id="cal-ev-asig"></select>
-        <button type="submit">Guardar evento</button>
-      </form>
-    </details>
+    <div id="resumen-hoy-cuerpo" class="seccion-cuerpo"></div>
   </section>
 
-  <!-- 2. Formulario para añadir tareas (y opcionalmente bloque de estudio) -->
+  <!-- 1. Calendario mensual -->
+  <section id="calendario" class="seccion-plegable">
+    <div class="seccion-cab">
+      <h2>Calendario</h2>
+      <button type="button" class="btn-plegar" data-target="calendario-cuerpo">Plegar</button>
+    </div>
+    <div id="calendario-cuerpo" class="seccion-cuerpo">
+      <div id="cal-cabecera">
+        <button id="mes-ant" type="button" class="nav ant" title="Mes anterior" aria-label="Mes anterior"></button>
+        <h3 id="cal-titulo"></h3>
+        <button id="mes-sig" type="button" class="nav sig" title="Mes siguiente" aria-label="Mes siguiente"></button>
+        <button id="mes-hoy" type="button">Hoy</button>
+      </div>
+      <div id="cal-grid"></div>
+      <details id="cal-detalles">
+        <summary>Añadir evento al calendario</summary>
+        <form id="form-cal-evento">
+          <input type="text" id="cal-ev-titulo" placeholder="Ej: Parcial CAL I" required>
+          <input type="date" id="cal-ev-fecha" required>
+          <input type="text" id="cal-ev-lugar" list="sugerencias-lugares" placeholder="Lugar (opcional)">
+          <select id="cal-ev-asig"></select>
+          <button type="submit">Guardar evento</button>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <!-- 2. Formulario para añadir tareas (y opcionalmente bloque de estudio + lugar) -->
   <form id="formulario">
     <input type="text" id="texto" placeholder="¿Qué tienes que hacer?" required>
     <input type="date" id="fecha" required>
@@ -58,6 +77,7 @@
       <option value="entrega">Entrega</option>
     </select>
     <select id="asignatura"></select>
+    <input type="text" id="lugar" list="sugerencias-lugares" placeholder="Lugar (Multi, ETSIIT...)">
     <select id="franja-bloque" title="Añadir también a bloque de estudio (opcional)">
       <option value="">Sin bloque de estudio</option>
       <option value="manana">Bloque: Mañana</option>
@@ -68,48 +88,86 @@
   </form>
 
   <!-- 3. Pestañas de días y lista de tareas -->
-  <section id="agenda-dia">
-    <div id="filtros-dias"></div>
-    <p id="contador"></p>
-    <ul id="lista"></ul>
+  <section id="agenda-dia" class="seccion-plegable">
+    <div class="seccion-cab">
+      <h2>Tareas del día</h2>
+      <button type="button" class="btn-plegar" data-target="agenda-dia-cuerpo">Plegar</button>
+    </div>
+    <div id="agenda-dia-cuerpo" class="seccion-cuerpo">
+      <div id="filtros-dias"></div>
+      <div class="barra-estado">
+        <p id="contador"></p>
+        <button id="btn-limpiar-hechas" type="button" class="btn-secundario">Limpiar hechas</button>
+      </div>
+      <ul id="lista"></ul>
+    </div>
   </section>
 
   <!-- 4. Bloques de estudio: mañana / tarde / noche -->
-  <section id="semana">
-    <h2>Bloques de estudio</h2>
-    <div id="sem-cabecera">
-      <button id="sem-ant" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
-      <h2 id="sem-titulo"></h2>
-      <button id="sem-sig" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
-      <button id="sem-hoy">Hoy</button>
+  <section id="semana" class="seccion-plegable">
+    <div class="seccion-cab">
+      <h2>Bloques de estudio</h2>
+      <button type="button" class="btn-plegar" data-target="semana-cuerpo">Plegar</button>
     </div>
-    <div id="sem-scroll"><div id="sem-grid"></div></div>
+    <div id="semana-cuerpo" class="seccion-cuerpo">
+      <div id="sem-cabecera">
+        <button id="sem-ant" type="button" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
+        <h3 id="sem-titulo"></h3>
+        <button id="sem-sig" type="button" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
+        <button id="sem-hoy" type="button">Hoy</button>
+      </div>
+      <div id="sem-scroll"><div id="sem-grid"></div></div>
+    </div>
   </section>
 
   <!-- 5. Horario: vista por horas (07:00 a 00:00), tipo Google Calendar -->
-  <section id="horario">
-    <h2>Horario</h2>
-    <div id="hor-cabecera">
-      <button id="hor-ant" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
-      <span id="hor-titulo"></span>
-      <button id="hor-sig" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
-      <button id="hor-hoy">Hoy</button>
+  <section id="horario" class="seccion-plegable">
+    <div class="seccion-cab">
+      <h2>Horario</h2>
+      <button type="button" class="btn-plegar" data-target="horario-cuerpo">Plegar</button>
     </div>
-    <div id="hor-scroll"><div id="hor-grid"></div></div>
-    <details id="hor-detalles">
-      <summary>Añadir evento (o haz clic en una casilla del horario)</summary>
-      <form id="form-evento">
-        <input type="text" id="ev-titulo" placeholder="Título (opcional)">
-        <select id="ev-asig"></select>
-        <input type="date" id="ev-fecha" required>
-        <input type="time" id="ev-inicio" value="09:00" step="900" required>
-        <input type="time" id="ev-fin" value="10:00" step="900" required>
-        <input type="text" id="ev-lugar" placeholder="Lugar (opcional)">
-        <label><input type="checkbox" id="ev-repite"> Se repite cada semana</label>
-        <button type="submit">Añadir evento</button>
-      </form>
-    </details>
+    <div id="horario-cuerpo" class="seccion-cuerpo">
+      <div id="hor-cabecera">
+        <button id="hor-ant" type="button" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
+        <span id="hor-titulo"></span>
+        <button id="hor-sig" type="button" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
+        <button id="hor-hoy" type="button">Hoy</button>
+      </div>
+      <div id="hor-scroll"><div id="hor-grid"></div></div>
+      <details id="hor-detalles">
+        <summary>Añadir evento (o haz clic en una casilla del horario)</summary>
+        <form id="form-evento">
+          <input type="text" id="ev-titulo" placeholder="Título (opcional)">
+          <select id="ev-asig"></select>
+          <input type="date" id="ev-fecha" required>
+          <input type="time" id="ev-inicio" value="09:00" step="900" required>
+          <input type="time" id="ev-fin" value="10:00" step="900" required>
+          <input type="text" id="ev-lugar" list="sugerencias-lugares" placeholder="Lugar (opcional)">
+          <label><input type="checkbox" id="ev-repite"> Se repite cada semana</label>
+          <button type="submit">Añadir evento</button>
+        </form>
+      </details>
+    </div>
   </section>
+
+  <!-- Modal / panel para editar o mover sin borrar -->
+  <dialog id="modal-editar">
+    <form id="form-editar" method="dialog">
+      <h3 id="editar-titulo-modal">Editar elemento</h3>
+      <div id="editar-campos"></div>
+      <div class="modal-acciones">
+        <button type="submit" id="btn-guardar-edicion">Guardar cambios</button>
+        <button type="button" id="btn-cancelar-edicion" class="btn-secundario">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="sugerencias-lugares">
+    <option value="Multi"></option>
+    <option value="ETSIIT"></option>
+    <option value="Casa"></option>
+    <option value="Biblioteca"></option>
+  </datalist>
 
   <script src="js/app.js"></script>
 </body>
