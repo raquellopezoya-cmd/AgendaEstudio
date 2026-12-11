@@ -1,0 +1,1 @@
+document.getElementById("mensaje").textContent = "Todo funciona ✅";
