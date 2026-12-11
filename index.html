@@ -12,7 +12,7 @@
     <button id="btn-ajustes" title="Ajustes" aria-label="Ajustes">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
     </button>
   </header>
@@ -28,7 +28,7 @@
     </form>
   </section>
 
-  <!-- Calendario mensual -->
+  <!-- 1. Calendario mensual -->
   <section id="calendario">
     <div id="cal-cabecera">
       <button id="mes-ant" class="nav ant" title="Mes anterior" aria-label="Mes anterior"></button>
@@ -39,7 +39,49 @@
     <div id="cal-grid"></div>
   </section>
 
-  <!-- Horario: vista por horas, tipo Google Calendar -->
+  <!-- 2. Formulario para añadir tareas (y opcionalmente bloque de estudio) -->
+  <form id="formulario">
+    <input type="text" id="texto" placeholder="¿Qué tienes que hacer?" required>
+    <input type="date" id="fecha" required>
+    <select id="tipo">
+      <option value="tarea">Tarea</option>
+      <option value="examen">Examen</option>
+      <option value="entrega">Entrega</option>
+    </select>
+    <select id="asignatura"></select>
+    <select id="franja-bloque" title="Añadir también a bloque de estudio (opcional)">
+      <option value="">Sin bloque de estudio</option>
+      <option value="manana">Bloque: Mañana</option>
+      <option value="tarde">Bloque: Tarde</option>
+      <option value="noche">Bloque: Noche</option>
+    </select>
+    <select id="en-calendario" title="Mostrar o no en el calendario mensual">
+      <option value="no">No en calendario</option>
+      <option value="si">Añadir al calendario</option>
+    </select>
+    <button type="submit">Añadir</button>
+  </form>
+
+  <!-- 3. Pestañas de días y lista de tareas -->
+  <section id="agenda-dia">
+    <div id="filtros-dias"></div>
+    <p id="contador"></p>
+    <ul id="lista"></ul>
+  </section>
+
+  <!-- 4. Bloques de estudio: mañana / tarde / noche -->
+  <section id="semana">
+    <h2>Bloques de estudio</h2>
+    <div id="sem-cabecera">
+      <button id="sem-ant" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
+      <h2 id="sem-titulo"></h2>
+      <button id="sem-sig" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
+      <button id="sem-hoy">Hoy</button>
+    </div>
+    <div id="sem-scroll"><div id="sem-grid"></div></div>
+  </section>
+
+  <!-- 5. Horario: vista por horas, tipo Google Calendar -->
   <section id="horario">
     <h2>Horario</h2>
     <div id="hor-cabecera">
@@ -49,7 +91,6 @@
       <button id="hor-hoy">Hoy</button>
     </div>
     <div id="hor-scroll"><div id="hor-grid"></div></div>
-
     <details id="hor-detalles">
       <summary>Añadir evento (o haz clic en una casilla del horario)</summary>
       <form id="form-evento">
@@ -70,55 +111,6 @@
       </form>
     </details>
   </section>
-
-  <!-- Rejilla de estudio: mañana / tarde / noche -->
-  <section id="semana">
-    <h2>Rejilla de estudio</h2>
-    <div id="sem-cabecera">
-      <button id="sem-ant" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
-      <h2 id="sem-titulo"></h2>
-      <button id="sem-sig" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
-      <button id="sem-hoy">Hoy</button>
-    </div>
-    <div id="sem-scroll"><div id="sem-grid"></div></div>
-
-    <details>
-      <summary>Añadir bloque de estudio</summary>
-      <form id="form-bloque">
-        <input type="text" id="bloque-texto" placeholder="Ej: Relación 7 (1-10)" required>
-        <input type="date" id="bloque-fecha" required>
-        <select id="bloque-franja">
-          <option value="manana">Mañana</option>
-          <option value="tarde">Tarde</option>
-          <option value="noche">Noche</option>
-        </select>
-        <select id="bloque-asig"></select>
-        <button type="submit">Añadir bloque</button>
-      </form>
-    </details>
-  </section>
-
-  <!-- Formulario para añadir tareas -->
-  <form id="formulario">
-    <input type="text" id="texto" placeholder="¿Qué tienes que hacer?" required>
-    <input type="date" id="fecha" required>
-    <select id="tipo">
-      <option value="tarea">Tarea</option>
-      <option value="examen">Examen</option>
-      <option value="entrega">Entrega</option>
-    </select>
-    <select id="asignatura"></select>
-    <button type="submit">Añadir</button>
-  </form>
-
-  <div id="filtros">
-    <button data-filtro="pendientes" class="activo">Pendientes</button>
-    <button data-filtro="hechas">Hechas</button>
-    <button data-filtro="todas">Todas</button>
-  </div>
-
-  <p id="contador"></p>
-  <ul id="lista"></ul>
 
   <script src="js/app.js"></script>
 </body>
