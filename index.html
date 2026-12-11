@@ -9,7 +9,12 @@
 <body>
   <header>
     <h1>Mi agenda</h1>
-    <button id="btn-ajustes" title="Ajustes">⚙️</button>
+    <button id="btn-ajustes" title="Ajustes" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </header>
 
   <!-- Panel de ajustes: asignaturas -->
@@ -26,43 +31,59 @@
   <!-- Calendario mensual -->
   <section id="calendario">
     <div id="cal-cabecera">
-      <button id="mes-ant" title="Mes anterior">◀</button>
+      <button id="mes-ant" class="nav ant" title="Mes anterior" aria-label="Mes anterior"></button>
       <h2 id="cal-titulo"></h2>
-      <button id="mes-sig" title="Mes siguiente">▶</button>
+      <button id="mes-sig" class="nav sig" title="Mes siguiente" aria-label="Mes siguiente"></button>
       <button id="mes-hoy">Hoy</button>
     </div>
     <div id="cal-grid"></div>
   </section>
 
-  <!-- Vista semanal: clases + rejilla de estudio -->
+  <!-- Horario: vista por horas, tipo Google Calendar -->
+  <section id="horario">
+    <h2>Horario</h2>
+    <div id="hor-cabecera">
+      <button id="hor-ant" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
+      <span id="hor-titulo"></span>
+      <button id="hor-sig" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
+      <button id="hor-hoy">Hoy</button>
+    </div>
+    <div id="hor-scroll"><div id="hor-grid"></div></div>
+
+    <details id="hor-detalles">
+      <summary>Añadir evento (o haz clic en una casilla del horario)</summary>
+      <form id="form-evento">
+        <input type="text" id="ev-titulo" placeholder="Título (opcional)">
+        <select id="ev-tipo">
+          <option value="clase">Clase</option>
+          <option value="examen">Examen</option>
+          <option value="entrega">Entrega</option>
+          <option value="otro">Otro</option>
+        </select>
+        <select id="ev-asig"></select>
+        <input type="date" id="ev-fecha" required>
+        <input type="time" id="ev-inicio" value="09:00" step="900" required>
+        <input type="time" id="ev-fin" value="10:00" step="900" required>
+        <input type="text" id="ev-lugar" placeholder="Lugar (opcional)">
+        <label><input type="checkbox" id="ev-repite"> Se repite cada semana</label>
+        <button type="submit">Añadir evento</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- Rejilla de estudio: mañana / tarde / noche -->
   <section id="semana">
+    <h2>Rejilla de estudio</h2>
     <div id="sem-cabecera">
-      <button id="sem-ant" title="Semana anterior">◀</button>
+      <button id="sem-ant" class="nav ant" title="Semana anterior" aria-label="Semana anterior"></button>
       <h2 id="sem-titulo"></h2>
-      <button id="sem-sig" title="Semana siguiente">▶</button>
+      <button id="sem-sig" class="nav sig" title="Semana siguiente" aria-label="Semana siguiente"></button>
       <button id="sem-hoy">Hoy</button>
     </div>
     <div id="sem-scroll"><div id="sem-grid"></div></div>
 
     <details>
-      <summary>Añadir al horario</summary>
-
-      <h3>Clase fija (se repite cada semana)</h3>
-      <form id="form-clase">
-        <select id="clase-asig"></select>
-        <select id="clase-dia">
-          <option value="0">Lunes</option><option value="1">Martes</option>
-          <option value="2">Miércoles</option><option value="3">Jueves</option>
-          <option value="4">Viernes</option><option value="5">Sábado</option>
-          <option value="6">Domingo</option>
-        </select>
-        <input type="time" id="clase-inicio" value="09:00" required>
-        <input type="time" id="clase-fin" value="11:00" required>
-        <input type="text" id="clase-lugar" placeholder="Lugar (opcional)">
-        <button type="submit">Añadir clase</button>
-      </form>
-
-      <h3>Bloque de estudio</h3>
+      <summary>Añadir bloque de estudio</summary>
       <form id="form-bloque">
         <input type="text" id="bloque-texto" placeholder="Ej: Relación 7 (1-10)" required>
         <input type="date" id="bloque-fecha" required>

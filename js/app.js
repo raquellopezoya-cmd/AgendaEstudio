@@ -23,14 +23,24 @@ function cargar(clave, porDefecto) {
 function guardar() {
   localStorage.setItem("asignaturas_v2", JSON.stringify(asignaturas));
   localStorage.setItem("tareas_v2", JSON.stringify(tareas));
-  localStorage.setItem("clases_v1", JSON.stringify(clases));
+  localStorage.setItem("horario_v1", JSON.stringify(horario));
   localStorage.setItem("bloques_v1", JSON.stringify(bloques));
 }
 
 // ---------- Estado ----------
 let asignaturas = cargar("asignaturas_v2", POR_DEFECTO);  // [{id, nombre, color}]
 let tareas = cargar("tareas_v2", []);   // [{id, texto, fecha, asignaturaId, hecha}]
-let clases = cargar("clases_v1", []);    // [{id, asignaturaId, dia 0-6 (0=lunes), inicio, fin, lugar}]
+// [{id, titulo, tipo, asignaturaId, fecha, repite, inicio, fin, lugar}]
+let horario = cargar("horario_v1", null);
+if (horario === null) {
+  // Migración: las clases fijas antiguas pasan a eventos que se repiten cada semana
+  const viejas = cargar("clases_v1", []);
+  horario = viejas.map(c => ({
+    id: c.id, titulo: "", tipo: "clase", asignaturaId: c.asignaturaId,
+    fecha: fechaISO(2000, 0, 3 + c.dia),   // el 3/1/2000 fue lunes
+    repite: true, inicio: c.inicio, fin: c.fin, lugar: c.lugar || "",
+  }));
+}
 let bloques = cargar("bloques_v1", []);  // [{id, asignaturaId, fecha, franja, texto}]
 let filtroActual = "pendientes";
 
@@ -121,7 +131,7 @@ function borrarAsignatura(id) {
   if (!confirm(aviso)) return;
 
   tareas.forEach(t => { if (t.asignaturaId === id) t.asignaturaId = ID_OTRA; });
-  clases.forEach(c => { if (c.asignaturaId === id) c.asignaturaId = ID_OTRA; });
+  horario.forEach(ev => { if (ev.asignaturaId === id) ev.asignaturaId = ID_OTRA; });
   bloques.forEach(b => { if (b.asignaturaId === id) b.asignaturaId = ID_OTRA; });
   asignaturas = asignaturas.filter(a => a.id !== id);
   guardar();
@@ -137,7 +147,7 @@ function hoyISO() {
 }
 
 function pintarDesplegable() {
-  for (const idSelect of ["asignatura", "clase-asig", "bloque-asig"]) {
+    for (const idSelect of ["asignatura", "ev-asig", "bloque-asig"]) {
     const sel = document.getElementById(idSelect);
     const seleccionada = sel.value;
     sel.innerHTML = "";
@@ -240,6 +250,7 @@ function refrescarTodo() {
   pintarAjustes();
   pintar();
   pintarSemana();
+  pintarHorario();
 }
 // ---------- Calendario mensual ----------
 const ICONOS = { tarea: "", examen: "📝 ", entrega: "📦 " };
@@ -384,7 +395,6 @@ function chipSem(asig, texto, detalle, titulo, alBorrar) {
 function pintarSemana() {
   semGrid.innerHTML = "";
 
-  // Las 7 fechas de la semana visible
   const dias = [];
   for (let i = 0; i < 7; i++) {
     dias.push(new Date(semanaVisible.getFullYear(), semanaVisible.getMonth(),
@@ -397,7 +407,6 @@ function pintarSemana() {
     `${dias[0].toLocaleDateString("es-ES", corto)} – ` +
     `${dias[6].toLocaleDateString("es-ES", { ...corto, year: "numeric" })}`;
 
-  // Cabecera
   semGrid.appendChild(celdaSem("", "sem-cab"));
   dias.forEach((d, i) => {
     const c = celdaSem(`${NOMBRES_DIAS[i]} ${d.getDate()}`, "sem-cab");
@@ -405,24 +414,6 @@ function pintarSemana() {
     semGrid.appendChild(c);
   });
 
-  // Fila de clases fijas
-  semGrid.appendChild(celdaSem("Clases", "sem-etq"));
-  for (let i = 0; i < 7; i++) {
-    const celda = celdaSem("", "");
-    clases
-      .filter(c => c.dia === i)
-      .sort((a, b) => a.inicio.localeCompare(b.inicio))
-      .forEach(c => {
-        const asig = buscarAsignatura(c.asignaturaId);
-        const detalle = c.lugar ? `${c.inicio}-${c.fin} · ${c.lugar}` : `${c.inicio}-${c.fin}`;
-        celda.appendChild(chipSem(asig, asig.nombre, detalle,
-          `${asig.nombre} ${c.inicio}-${c.fin}`,
-          () => { clases = clases.filter(x => x.id !== c.id); guardar(); pintarSemana(); }));
-      });
-    semGrid.appendChild(celda);
-  }
-
-  // Filas de estudio: mañana / tarde / noche
   for (const [clave, nombre] of FRANJAS) {
     semGrid.appendChild(celdaSem(nombre, "sem-etq"));
     for (let i = 0; i < 7; i++) {
@@ -445,23 +436,14 @@ function cambiarSemana(delta) {
 }
 
 // ---------- Eventos ----------
-formulario.addEventListener("submit", (e) => {
-  e.preventDefault();
-  anadirTarea(inputTexto.value.trim(), inputFecha.value, selectAsig.value);
-  inputTexto.value = "";
-  inputTexto.focus();
-});
 
+// Tareas
 formulario.addEventListener("submit", (e) => {
   e.preventDefault();
   anadirTarea(inputTexto.value.trim(), inputFecha.value, selectAsig.value,
               document.getElementById("tipo").value);
   inputTexto.value = "";
   inputTexto.focus();
-});
-
-document.getElementById("btn-ajustes").addEventListener("click", () => {
-  panelAjustes.hidden = !panelAjustes.hidden;
 });
 
 document.querySelectorAll("#filtros button").forEach(boton => {
@@ -473,6 +455,12 @@ document.querySelectorAll("#filtros button").forEach(boton => {
   });
 });
 
+// Ajustes
+document.getElementById("btn-ajustes").addEventListener("click", () => {
+  panelAjustes.hidden = !panelAjustes.hidden;
+});
+
+// Calendario mensual
 document.getElementById("mes-ant").addEventListener("click", () => cambiarMes(-1));
 document.getElementById("mes-sig").addEventListener("click", () => cambiarMes(1));
 document.getElementById("mes-hoy").addEventListener("click", () => {
@@ -483,31 +471,44 @@ document.getElementById("mes-hoy").addEventListener("click", () => {
   pintarCalendario();
 });
 
+// Horario (tipo Google Calendar)
+document.getElementById("hor-ant").addEventListener("click", () => cambiarHorario(-1));
+document.getElementById("hor-sig").addEventListener("click", () => cambiarHorario(1));
+document.getElementById("hor-hoy").addEventListener("click", () => {
+  horarioVisible = lunesDe(new Date());
+  pintarHorario();
+});
+
+document.getElementById("form-evento").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inicio = document.getElementById("ev-inicio").value;
+  const fin = document.getElementById("ev-fin").value;
+  if (fin <= inicio) {
+    alert("La hora de fin debe ser posterior a la de inicio.");
+    return;
+  }
+  horario.push({
+    id: Date.now(),
+    titulo: document.getElementById("ev-titulo").value.trim(),
+    tipo: document.getElementById("ev-tipo").value,
+    asignaturaId: document.getElementById("ev-asig").value,
+    fecha: document.getElementById("ev-fecha").value,
+    repite: document.getElementById("ev-repite").checked,
+    inicio, fin,
+    lugar: document.getElementById("ev-lugar").value.trim(),
+  });
+  guardar();
+  pintarHorario();
+  document.getElementById("ev-titulo").value = "";
+  document.getElementById("ev-lugar").value = "";
+});
+
+// Rejilla de estudio (mañana / tarde / noche)
 document.getElementById("sem-ant").addEventListener("click", () => cambiarSemana(-1));
 document.getElementById("sem-sig").addEventListener("click", () => cambiarSemana(1));
 document.getElementById("sem-hoy").addEventListener("click", () => {
   semanaVisible = lunesDe(new Date());
   pintarSemana();
-});
-
-document.getElementById("form-clase").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const inicio = document.getElementById("clase-inicio").value;
-  const fin = document.getElementById("clase-fin").value;
-  if (fin <= inicio) {
-    alert("La hora de fin debe ser posterior a la de inicio.");
-    return;
-  }
-  clases.push({
-    id: Date.now(),
-    asignaturaId: document.getElementById("clase-asig").value,
-    dia: Number(document.getElementById("clase-dia").value),
-    inicio, fin,
-    lugar: document.getElementById("clase-lugar").value.trim(),
-  });
-  guardar();
-  pintarSemana();
-  document.getElementById("clase-lugar").value = "";
 });
 
 document.getElementById("form-bloque").addEventListener("submit", (e) => {
@@ -524,7 +525,8 @@ document.getElementById("form-bloque").addEventListener("submit", (e) => {
   document.getElementById("bloque-texto").value = "";
 });
 
-document.getElementById("bloque-fecha").value = hoyISO();
-
+// Valores iniciales
 inputFecha.value = hoyISO();
+document.getElementById("ev-fecha").value = hoyISO();
+document.getElementById("bloque-fecha").value = hoyISO();
 refrescarTodo();
