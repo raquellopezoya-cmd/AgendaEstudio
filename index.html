@@ -34,6 +34,49 @@
     <div id="cal-grid"></div>
   </section>
 
+  <!-- Vista semanal: clases + rejilla de estudio -->
+  <section id="semana">
+    <div id="sem-cabecera">
+      <button id="sem-ant" title="Semana anterior">◀</button>
+      <h2 id="sem-titulo"></h2>
+      <button id="sem-sig" title="Semana siguiente">▶</button>
+      <button id="sem-hoy">Hoy</button>
+    </div>
+    <div id="sem-scroll"><div id="sem-grid"></div></div>
+
+    <details>
+      <summary>Añadir al horario</summary>
+
+      <h3>Clase fija (se repite cada semana)</h3>
+      <form id="form-clase">
+        <select id="clase-asig"></select>
+        <select id="clase-dia">
+          <option value="0">Lunes</option><option value="1">Martes</option>
+          <option value="2">Miércoles</option><option value="3">Jueves</option>
+          <option value="4">Viernes</option><option value="5">Sábado</option>
+          <option value="6">Domingo</option>
+        </select>
+        <input type="time" id="clase-inicio" value="09:00" required>
+        <input type="time" id="clase-fin" value="11:00" required>
+        <input type="text" id="clase-lugar" placeholder="Lugar (opcional)">
+        <button type="submit">Añadir clase</button>
+      </form>
+
+      <h3>Bloque de estudio</h3>
+      <form id="form-bloque">
+        <input type="text" id="bloque-texto" placeholder="Ej: Relación 7 (1-10)" required>
+        <input type="date" id="bloque-fecha" required>
+        <select id="bloque-franja">
+          <option value="manana">Mañana</option>
+          <option value="tarde">Tarde</option>
+          <option value="noche">Noche</option>
+        </select>
+        <select id="bloque-asig"></select>
+        <button type="submit">Añadir bloque</button>
+      </form>
+    </details>
+  </section>
+
   <!-- Formulario para añadir tareas -->
   <form id="formulario">
     <input type="text" id="texto" placeholder="¿Qué tienes que hacer?" required>
