@@ -5,14 +5,29 @@ body {
   padding: 0 1rem;
 }
 
-#formulario {
+header { display: flex; justify-content: space-between; align-items: center; }
+#btn-ajustes { font-size: 1.3rem; background: none; border: none; cursor: pointer; }
+
+#formulario, #form-asignatura {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
-#texto { flex: 1 1 200px; }
+#texto, #nueva-nombre { flex: 1 1 200px; }
 input, select, button { padding: 0.5rem; font-size: 1rem; }
+input[type="color"] { padding: 0; width: 2.6rem; height: 2.4rem; border: none; background: none; cursor: pointer; }
+
+#ajustes {
+  background: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.5rem 1rem 0.2rem;
+  margin-bottom: 1.5rem;
+}
+#ajustes[hidden] { display: none; }
+#lista-asignaturas li { border-left: none; background: none; padding: 0.2rem 0; }
+#lista-asignaturas li input[type="text"] { flex: 1; }
 
 #filtros { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
 #filtros button.activo { background: #333; color: white; }
@@ -24,7 +39,7 @@ li {
   gap: 0.6rem;
   padding: 0.6rem;
   margin-bottom: 0.4rem;
-  border-left: 6px solid #999;   /* el color se cambia desde JS según la asignatura */
+  border-left: 6px solid #999;
   background: #f4f4f4;
   border-radius: 4px;
 }

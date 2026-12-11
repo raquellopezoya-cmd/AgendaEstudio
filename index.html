@@ -7,7 +7,21 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Mi agenda</h1>
+  <header>
+    <h1>Mi agenda</h1>
+    <button id="btn-ajustes" title="Ajustes">⚙️</button>
+  </header>
+
+  <!-- Panel de ajustes: asignaturas -->
+  <section id="ajustes" hidden>
+    <h2>Asignaturas</h2>
+    <ul id="lista-asignaturas"></ul>
+    <form id="form-asignatura">
+      <input type="text" id="nueva-nombre" placeholder="Nueva asignatura" required>
+      <input type="color" id="nueva-color" value="#668dc0">
+      <button type="submit">Añadir</button>
+    </form>
+  </section>
 
   <!-- Formulario para añadir tareas -->
   <form id="formulario">
@@ -17,7 +31,6 @@
     <button type="submit">Añadir</button>
   </form>
 
-  <!-- Filtros -->
   <div id="filtros">
     <button data-filtro="pendientes" class="activo">Pendientes</button>
     <button data-filtro="hechas">Hechas</button>
