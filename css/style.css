@@ -1,5 +1,36 @@
 body {
   font-family: sans-serif;
-  max-width: 600px;
+  max-width: 700px;
   margin: 2rem auto;
+  padding: 0 1rem;
 }
+
+#formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+#texto { flex: 1 1 200px; }
+input, select, button { padding: 0.5rem; font-size: 1rem; }
+
+#filtros { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+#filtros button.activo { background: #333; color: white; }
+
+ul { list-style: none; padding: 0; }
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  margin-bottom: 0.4rem;
+  border-left: 6px solid #999;   /* el color se cambia desde JS según la asignatura */
+  background: #f4f4f4;
+  border-radius: 4px;
+}
+li.hecha .texto { text-decoration: line-through; color: #888; }
+li .texto { flex: 1; }
+li .fecha { font-size: 0.85rem; color: #555; }
+li .etiqueta { font-size: 0.8rem; font-weight: bold; }
+li .borrar { background: none; border: none; cursor: pointer; }
+li.vencida .fecha { color: #c00; font-weight: bold; }
