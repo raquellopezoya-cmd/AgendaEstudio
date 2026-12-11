@@ -37,6 +37,15 @@
       <button id="mes-hoy">Hoy</button>
     </div>
     <div id="cal-grid"></div>
+    <details id="cal-detalles">
+      <summary>Añadir evento al calendario</summary>
+      <form id="form-cal-evento">
+        <input type="text" id="cal-ev-titulo" placeholder="Ej: Parcial CAL I" required>
+        <input type="date" id="cal-ev-fecha" required>
+        <select id="cal-ev-asig"></select>
+        <button type="submit">Guardar evento</button>
+      </form>
+    </details>
   </section>
 
   <!-- 2. Formulario para añadir tareas (y opcionalmente bloque de estudio) -->
@@ -54,10 +63,6 @@
       <option value="manana">Bloque: Mañana</option>
       <option value="tarde">Bloque: Tarde</option>
       <option value="noche">Bloque: Noche</option>
-    </select>
-    <select id="en-calendario" title="Mostrar o no en el calendario mensual">
-      <option value="no">No en calendario</option>
-      <option value="si">Añadir al calendario</option>
     </select>
     <button type="submit">Añadir</button>
   </form>
@@ -81,7 +86,7 @@
     <div id="sem-scroll"><div id="sem-grid"></div></div>
   </section>
 
-  <!-- 5. Horario: vista por horas, tipo Google Calendar -->
+  <!-- 5. Horario: vista por horas (07:00 a 00:00), tipo Google Calendar -->
   <section id="horario">
     <h2>Horario</h2>
     <div id="hor-cabecera">
@@ -95,12 +100,6 @@
       <summary>Añadir evento (o haz clic en una casilla del horario)</summary>
       <form id="form-evento">
         <input type="text" id="ev-titulo" placeholder="Título (opcional)">
-        <select id="ev-tipo">
-          <option value="clase">Clase</option>
-          <option value="examen">Examen</option>
-          <option value="entrega">Entrega</option>
-          <option value="otro">Otro</option>
-        </select>
         <select id="ev-asig"></select>
         <input type="date" id="ev-fecha" required>
         <input type="time" id="ev-inicio" value="09:00" step="900" required>

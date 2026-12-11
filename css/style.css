@@ -186,9 +186,8 @@ input[type="color"] {
   text-overflow: ellipsis;
 }
 
-.cal-chip.hecha {
-  opacity: 0.55;
-  text-decoration: line-through;
+.cal-chip.evento {
+  cursor: pointer;
 }
 
 .cal-chip.examen {
@@ -200,6 +199,21 @@ input[type="color"] {
   font-size: 0.7rem;
   color: #555;
   margin-top: 2px;
+}
+
+#calendario details {
+  margin-top: 0.7rem;
+}
+
+#form-cal-evento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+#cal-ev-titulo {
+  flex: 1 1 180px;
 }
 
 @media (max-width: 500px) {
@@ -266,6 +280,13 @@ li {
   border-radius: 4px;
 }
 
+li input[type="checkbox"] {
+  accent-color: #333;
+  width: 1.05rem;
+  height: 1.05rem;
+  cursor: pointer;
+}
+
 li.hecha .texto {
   text-decoration: line-through;
   color: #777;
@@ -301,13 +322,6 @@ li .borrar:hover {
 li.vencida .fecha {
   color: #c00;
   font-weight: bold;
-}
-
-li input[type="checkbox"] {
-  accent-color: #333;
-  width: 1.05rem;
-  height: 1.05rem;
-  cursor: pointer;
 }
 
 /* Bloques de estudio: mañana / tarde / noche */

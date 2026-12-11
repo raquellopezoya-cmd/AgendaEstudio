@@ -32,6 +32,7 @@ function cargar(clave, porDefecto) {
 function guardar() {
   localStorage.setItem("asignaturas_v2", JSON.stringify(asignaturas));
   localStorage.setItem("tareas_v2", JSON.stringify(tareas));
+  localStorage.setItem("eventos_cal_v1", JSON.stringify(eventosCal));
   localStorage.setItem("horario_v1", JSON.stringify(horario));
   localStorage.setItem("bloques_v1", JSON.stringify(bloques));
 }
@@ -54,6 +55,7 @@ function sumarDiasISO(iso, deltaDias) {
 // Estado
 let asignaturas = cargar("asignaturas_v2", POR_DEFECTO);
 let tareas = cargar("tareas_v2", []);
+let eventosCal = cargar("eventos_cal_v1", []);
 let bloques = cargar("bloques_v1", []);
 let horario = cargar("horario_v1", null);
 
@@ -62,7 +64,6 @@ if (horario === null) {
   horario = viejas.map(c => ({
     id: c.id,
     titulo: "",
-    tipo: "clase",
     asignaturaId: c.asignaturaId,
     fecha: fechaISO(2000, 0, 3 + c.dia),
     repite: true,
@@ -97,7 +98,6 @@ const inputFecha = document.getElementById("fecha");
 const inputTipo = document.getElementById("tipo");
 const selectAsig = document.getElementById("asignatura");
 const selectFranjaBloque = document.getElementById("franja-bloque");
-const selectEnCalendario = document.getElementById("en-calendario");
 const filtrosDias = document.getElementById("filtros-dias");
 const lista = document.getElementById("lista");
 const contador = document.getElementById("contador");
@@ -116,7 +116,9 @@ const horGrid = document.getElementById("hor-grid");
 const horTitulo = document.getElementById("hor-titulo");
 
 function buscarAsignatura(id) {
-  return asignaturas.find(a => a.id === id) || asignaturas.find(a => a.id === ID_OTRA);
+  const encontrada = asignaturas.find(a => a.id === id);
+  if (encontrada) return encontrada;
+  return asignaturas.find(a => a.id === ID_OTRA) || { id: ID_OTRA, nombre: "Otra", color: "#c2c6ce" };
 }
 
 function textoSobre(hex) {
@@ -128,7 +130,7 @@ function textoSobre(hex) {
 }
 
 // Acciones sobre tareas y bloques
-function anadirTarea(texto, fecha, asignaturaId, tipo, franjaBloque, enCalendario) {
+function anadirTarea(texto, fecha, asignaturaId, tipo, franjaBloque) {
   const baseId = Date.now();
 
   tareas.push({
@@ -137,7 +139,6 @@ function anadirTarea(texto, fecha, asignaturaId, tipo, franjaBloque, enCalendari
     fecha,
     asignaturaId,
     tipo,
-    enCalendario: Boolean(enCalendario),
     hecha: false,
   });
 
@@ -214,6 +215,7 @@ function borrarAsignatura(id) {
   if (!confirm(aviso)) return;
 
   tareas.forEach(t => { if (t.asignaturaId === id) t.asignaturaId = ID_OTRA; });
+  eventosCal.forEach(ev => { if (ev.asignaturaId === id) ev.asignaturaId = ID_OTRA; });
   horario.forEach(ev => { if (ev.asignaturaId === id) ev.asignaturaId = ID_OTRA; });
   bloques.forEach(b => { if (b.asignaturaId === id) b.asignaturaId = ID_OTRA; });
   asignaturas = asignaturas.filter(a => a.id !== id);
@@ -224,7 +226,7 @@ function borrarAsignatura(id) {
 
 // Dibujar desplegables y ajustes
 function pintarDesplegable() {
-  for (const idSelect of ["asignatura", "ev-asig"]) {
+  for (const idSelect of ["asignatura", "cal-ev-asig", "ev-asig"]) {
     const sel = document.getElementById(idSelect);
     const seleccionada = sel.value;
     sel.innerHTML = "";
@@ -286,13 +288,11 @@ function pintarPestanasDias() {
   filtrosDias.innerHTML = "";
   const hoy = hoyISO();
 
-  // Mostramos Hoy y los próximos 6 días
   const fechasPestana = [];
   for (let i = 0; i < 7; i++) {
     fechasPestana.push(sumarDiasISO(hoy, i));
   }
 
-  // Si el día seleccionado en el calendario no está en esos 7 días, lo incluimos también
   if (!fechasPestana.includes(diaFiltroActual)) {
     fechasPestana.push(diaFiltroActual);
   }
@@ -401,20 +401,24 @@ function pintarCalendario() {
     num.textContent = dia;
     celda.appendChild(num);
 
-    const delDia = tareas
-      .filter(t => t.fecha === fecha && t.enCalendario !== false)
-      .sort((a, b) => (b.tipo === "examen") - (a.tipo === "examen"));
+    const delDia = eventosCal.filter(ev => ev.fecha === fecha);
 
-    for (const t of delDia.slice(0, MAX_CHIPS)) {
-      const asig = buscarAsignatura(t.asignaturaId);
+    for (const ev of delDia.slice(0, MAX_CHIPS)) {
+      const asig = buscarAsignatura(ev.asignaturaId);
       const chip = document.createElement("div");
-      chip.className = "cal-chip";
-      if (t.hecha) chip.classList.add("hecha");
-      if (t.tipo === "examen") chip.classList.add("examen");
+      chip.className = "cal-chip evento";
       chip.style.background = asig.color;
       chip.style.color = textoSobre(asig.color);
-      chip.textContent = (ICONOS[t.tipo] || "") + t.texto;
-      chip.title = `${asig.nombre}: ${t.texto}`;
+      chip.textContent = ev.titulo;
+      chip.title = `${asig.nombre}: ${ev.titulo} (clic para borrar)`;
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (confirm(`¿Borrar "${ev.titulo}" del calendario?`)) {
+          eventosCal = eventosCal.filter(x => x.id !== ev.id);
+          guardar();
+          pintarCalendario();
+        }
+      });
       celda.appendChild(chip);
     }
 
@@ -429,8 +433,8 @@ function pintarCalendario() {
       diaSeleccionado = fecha;
       diaFiltroActual = fecha;
       inputFecha.value = fecha;
+      document.getElementById("cal-ev-fecha").value = fecha;
       pintar();
-      inputTexto.focus();
     });
 
     calGrid.appendChild(celda);
@@ -515,7 +519,7 @@ function cambiarSemana(delta) {
   pintarSemana();
 }
 
-// Horario (tipo Google Calendar)
+// Horario (tipo Google Calendar, 07:00 a 00:00)
 const HORA_INI = 7;
 const HORA_FIN = 24;
 const PASO = 30;
@@ -576,7 +580,7 @@ function disponerSolapes(evs) {
 function prepararEvento(fecha, min) {
   document.getElementById("ev-fecha").value = fecha;
   document.getElementById("ev-inicio").value = aHora(min);
-  document.getElementById("ev-fin").value = aHora(min + 60);
+  document.getElementById("ev-fin").value = aHora(Math.min(min + 60, 23 * 60 + 45));
   document.getElementById("hor-detalles").open = true;
   document.getElementById("ev-titulo").focus();
 }
@@ -635,7 +639,11 @@ function pintarHorario() {
 
     const delDia = horario
       .filter(ev => ocurreEn(ev, iso[i]))
-      .map(ev => ({ ev, ini: aMinutos(ev.inicio), fin: aMinutos(ev.fin) }));
+      .map(ev => ({
+        ev,
+        ini: aMinutos(ev.inicio),
+        fin: ev.fin === "00:00" ? 24 * 60 : aMinutos(ev.fin),
+      }));
 
     disponerSolapes(delDia);
 
@@ -645,11 +653,10 @@ function pintarHorario() {
       if (fin <= ini) continue;
 
       const asig = buscarAsignatura(o.ev.asignaturaId);
-      const nombre = (ICONOS[o.ev.tipo] || "") + (o.ev.titulo || asig.nombre);
+      const nombre = o.ev.titulo || asig.nombre;
 
       const caja = document.createElement("div");
       caja.className = "hor-ev";
-      if (o.ev.tipo === "examen") caja.classList.add("examen");
       caja.style.top = (ini - HORA_INI * 60) * PX_MIN + "px";
       caja.style.height = (fin - ini) * PX_MIN + "px";
       caja.style.left = (o.col / o.ncols) * 100 + "%";
@@ -697,6 +704,19 @@ function refrescarTodo() {
 }
 
 // Eventos
+document.getElementById("form-cal-evento").addEventListener("submit", (e) => {
+  e.preventDefault();
+  eventosCal.push({
+    id: Date.now(),
+    titulo: document.getElementById("cal-ev-titulo").value.trim(),
+    fecha: document.getElementById("cal-ev-fecha").value,
+    asignaturaId: document.getElementById("cal-ev-asig").value,
+  });
+  guardar();
+  pintarCalendario();
+  document.getElementById("cal-ev-titulo").value = "";
+});
+
 formulario.addEventListener("submit", (e) => {
   e.preventDefault();
   anadirTarea(
@@ -704,12 +724,10 @@ formulario.addEventListener("submit", (e) => {
     inputFecha.value,
     selectAsig.value,
     inputTipo.value,
-    selectFranjaBloque.value,
-    selectEnCalendario.value === "si"
+    selectFranjaBloque.value
   );
   inputTexto.value = "";
   selectFranjaBloque.value = "";
-  selectEnCalendario.value = "no";
   inputTexto.focus();
 });
 
@@ -732,6 +750,7 @@ document.getElementById("mes-hoy").addEventListener("click", () => {
   diaSeleccionado = hoyISO();
   diaFiltroActual = hoyISO();
   inputFecha.value = diaSeleccionado;
+  document.getElementById("cal-ev-fecha").value = diaSeleccionado;
   pintar();
 });
 
@@ -753,14 +772,14 @@ document.getElementById("form-evento").addEventListener("submit", (e) => {
   e.preventDefault();
   const inicio = document.getElementById("ev-inicio").value;
   const fin = document.getElementById("ev-fin").value;
-  if (fin <= inicio) {
+  const finMin = fin === "00:00" ? 24 * 60 : aMinutos(fin);
+  if (finMin <= aMinutos(inicio)) {
     alert("La hora de fin debe ser posterior a la de inicio.");
     return;
   }
   horario.push({
     id: Date.now(),
     titulo: document.getElementById("ev-titulo").value.trim(),
-    tipo: document.getElementById("ev-tipo").value,
     asignaturaId: document.getElementById("ev-asig").value,
     fecha: document.getElementById("ev-fecha").value,
     repite: document.getElementById("ev-repite").checked,
@@ -776,5 +795,6 @@ document.getElementById("form-evento").addEventListener("submit", (e) => {
 
 // Valores iniciales
 inputFecha.value = hoyISO();
+document.getElementById("cal-ev-fecha").value = hoyISO();
 document.getElementById("ev-fecha").value = hoyISO();
 refrescarTodo();
