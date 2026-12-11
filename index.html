@@ -20,7 +20,7 @@
     </div>
   </header>
 
-  <!-- Panel de ajustes: asignaturas -->
+  <!-- Panel de ajustes: asignaturas y copia de seguridad -->
   <section id="ajustes" hidden>
     <h2>Asignaturas</h2>
     <ul id="lista-asignaturas"></ul>
@@ -29,6 +29,13 @@
       <input type="color" id="nueva-color" value="#668dc0">
       <button type="submit">Añadir</button>
     </form>
+
+    <h3>Copia entre dispositivos</h3>
+    <div class="barra-estado">
+      <button id="btn-exportar" type="button" class="btn-secundario">Exportar datos</button>
+      <button id="btn-importar" type="button" class="btn-secundario">Importar datos</button>
+      <input type="file" id="input-importar" accept="application/json,.json" hidden>
+    </div>
   </section>
 
   <!-- Resumen de Hoy (cruza tareas, bloques y horario) -->

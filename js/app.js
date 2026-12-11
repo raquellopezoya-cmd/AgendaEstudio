@@ -38,6 +38,70 @@ function guardar() {
   localStorage.setItem("preferencias_ui_v1", JSON.stringify(preferenciasUI));
 }
 
+function exportarDatosJSON() {
+  const payload = {
+    version: 1,
+    exportadoEn: new Date().toISOString(),
+    asignaturas,
+    tareas,
+    eventosCal,
+    horario,
+    bloques,
+    preferenciasUI,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `agenda-estudio-${hoyISO()}.json`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importarDatosDesdeArchivo(archivo) {
+  const lector = new FileReader();
+  lector.onload = () => {
+    try {
+      const datos = JSON.parse(lector.result);
+      if (!datos || typeof datos !== "object") {
+        alert("El archivo no tiene un formato válido.");
+        return;
+      }
+      if (!confirm("Esto reemplazará los datos guardados en este navegador por los del archivo. ¿Continuar?")) {
+        return;
+      }
+
+      if (Array.isArray(datos.asignaturas) && datos.asignaturas.length > 0) {
+        asignaturas = datos.asignaturas;
+      }
+      if (!asignaturas.some(a => a.id === ID_OTRA)) {
+        asignaturas.push({ id: ID_OTRA, nombre: "Otra", color: "#c2c6ce" });
+      }
+      if (Array.isArray(datos.tareas)) tareas = datos.tareas;
+      if (Array.isArray(datos.eventosCal)) eventosCal = datos.eventosCal;
+      if (Array.isArray(datos.horario)) horario = datos.horario;
+      if (Array.isArray(datos.bloques)) bloques = datos.bloques;
+      if (datos.preferenciasUI && typeof datos.preferenciasUI === "object") {
+        preferenciasUI = {
+          modoOscuro: Boolean(datos.preferenciasUI.modoOscuro),
+          plegadas: datos.preferenciasUI.plegadas && typeof datos.preferenciasUI.plegadas === "object"
+            ? datos.preferenciasUI.plegadas
+            : {},
+        };
+      }
+
+      guardar();
+      refrescarTodo();
+      alert("Datos importados correctamente.");
+    } catch {
+      alert("No se pudo leer el archivo JSON.");
+    }
+  };
+  lector.readAsText(archivo);
+}
+
 function hoyISO() {
   const d = new Date();
   return fechaISO(d.getFullYear(), d.getMonth(), d.getDate());
@@ -118,6 +182,7 @@ const listaAsignaturas = document.getElementById("lista-asignaturas");
 const formAsignatura = document.getElementById("form-asignatura");
 const nuevaNombre = document.getElementById("nueva-nombre");
 const nuevaColor = document.getElementById("nueva-color");
+const inputImportar = document.getElementById("input-importar");
 
 const resumenHoyCuerpo = document.getElementById("resumen-hoy-cuerpo");
 const calGrid = document.getElementById("cal-grid");
@@ -1064,6 +1129,18 @@ function refrescarTodo() {
 }
 
 // Eventos
+document.getElementById("btn-exportar").addEventListener("click", exportarDatosJSON);
+
+document.getElementById("btn-importar").addEventListener("click", () => {
+  inputImportar.value = "";
+  inputImportar.click();
+});
+
+inputImportar.addEventListener("change", (e) => {
+  const archivo = e.target.files && e.target.files[0];
+  if (archivo) importarDatosDesdeArchivo(archivo);
+});
+
 document.getElementById("btn-modo-oscuro").addEventListener("click", () => {
   preferenciasUI.modoOscuro = !preferenciasUI.modoOscuro;
   guardar();
